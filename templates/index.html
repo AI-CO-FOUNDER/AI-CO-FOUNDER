@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clarity - Validate Your Startup Idea</title>
+    <style>
+        :root {
+            --bg-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --bg-secondary: rgba(255, 255, 255, 0.95);
+            --text-primary: #333;
+            --text-light: #fff;
+            --accent: #667eea;
+            --card-bg: #f8f9fa;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --sidebar-bg: rgba(255, 255, 255, 0.15);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --bg-secondary: rgba(30, 30, 46, 0.95);
+            --text-primary: #e0e0e0;
+            --text-light: #fff;
+            --accent: #4facfe;
+            --card-bg: #252538;
+            --border: #3a3a4f;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --sidebar-bg: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-header {
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .logo-icon {
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 8px;
+            color: var(--text-light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .history-title {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chat-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-item-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        .delete-chat {
+            color: #ff4444;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .chat-item:hover .delete-chat {
+            opacity: 1;
+        }
+
+        .sidebar-footer {
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255, 77, 77, 0.2);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 77, 77, 0.4);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        [data-theme="dark"] .header {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: var(--text-light);
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        .container {
+            flex: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            width: 100%;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .welcome-section h1 {
+            font-size: 48px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .welcome-section p {
+            font-size: 18px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .search-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 18px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 12px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            box-shadow: 0 8px 32px var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0 12px 40px var(--shadow);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .search-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .suggestions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .suggestion-chip {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-size: 14px;
+        }
+
+        .suggestion-chip:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .results-container {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            color: var(--text-primary);
+            box-shadow: 0 8px 32px var(--shadow);
+            display: none;
+            animation: slideUp 0.4s ease-out;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .results-header {
+            margin-bottom: 30px;
+        }
+
+        .query-display {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .ideas-count {
+            font-size: 16px;
+            opacity: 0.7;
+        }
+
+        .idea-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent);
+            transition: all 0.3s ease;
+        }
+
+        .idea-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+
+        .idea-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .idea-number {
+            background: var(--accent);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .idea-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .idea-section {
+            margin-bottom: 16px;
+        }
+
+        .section-label {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-content {
+            line-height: 1.6;
+            color: var(--text-primary);
+            opacity: 0.9;
+        }
+
+        .research-sources {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .source-item {
+            background: var(--bg-secondary);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--accent);
+        }
+
+        .source-name {
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 4px;
+        }
+
+        .source-link {
+            font-size: 13px;
+            color: var(--accent);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .source-insight {
+            font-size: 14px;
+            color: var(--text-primary);
+            opacity: 0.8;
+        }
+
+        .profit-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: 200px;
+            }
+
+            .header {
+                padding: 16px 20px;
+            }
+
+            .welcome-section h1 {
+                font-size: 32px;
+            }
+
+            .container {
+                padding: 20px 16px;
+            }
+
+            .idea-header {
+                flex-direction: column;
+            }
+
+            .results-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-icon">💡</div>
+                <span>Clarity</span>
+            </div>
+            <button class="new-chat-btn" onclick="newChat()">+ New Chat</button>
+        </div>
+
+        <div class="chat-history">
+            <div class="history-title">Recent Chats</div>
+            <div id="chatHistoryList">
+                <!-- Chat history will be loaded here -->
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <span id="username">Loading...</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <button class="theme-toggle" onclick="toggleTheme()">
+                <span id="themeIcon">🌙</span> Toggle Theme
+            </button>
+        </div>
+
+        <div class="container">
+            <div class="welcome-section" id="welcomeSection">
+                <h1>Get Clarity on Your Startup Idea</h1>
+                <p>Instant validation, market insights, and competitive analysis powered by AI</p>
+            </div>
+
+            <div class="search-container">
+                <input 
+                    type="text" 
+                    class="search-box" 
+                    id="searchInput" 
+                    placeholder="e.g., Give me 5 AI startup ideas in healthcare"
+                    onkeypress="handleKeyPress(event)"
+                >
+                <button class="search-btn" id="searchBtn" onclick="performSearch()">Analyze</button>
+            </div>
+
+            <div class="suggestions" id="suggestions">
+                <div class="suggestion-chip" onclick="fillSearch('Give me 5 SaaS startup ideas')">
+                    5 SaaS Ideas
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('10 AI startup ideas')">
+                    10 AI Ideas
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('E-commerce business ideas')">
+                    E-commerce Ideas
+                </div>
+                <div class="suggestion-chip" onclick="fillSearch('Fintech startup opportunities')">
+                    Fintech Ideas
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing market data and generating ideas...</p>
+            </div>
+
+            <div class="results-container" id="results">
+                <div class="results-header">
+                    <div class="query-display" id="queryDisplay"></div>
+                    <div class="ideas-count" id="ideasCount"></div>
+                </div>
+                <div id="ideasContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load chat history
+        async function loadChatHistory() {
+            try {
+                const response = await fetch('/history');
+                const history = await response.json();
+                
+                const historyList = document.getElementById('chatHistoryList');
+                historyList.innerHTML = '';
+                
+                if (history.length === 0) {
+                    historyList.innerHTML = '<div style="opacity:0.5; font-size:13px;">No chats yet</div>';
+                    return;
+                }
+                
+                history.forEach(chat => {
+                    const chatItem = document.createElement('div');
+                    chatItem.className = 'chat-item';
+                    chatItem.innerHTML = `
+                        <span class="chat-item-title">${chat.title}</span>
+                        <span class="delete-chat" onclick="deleteChat(${chat.id}, event)">🗑️</span>
+                    `;
+                    chatItem.onclick = (e) => {
+                        if (!e.target.classList.contains('delete-chat')) {
+                            loadConversation(chat.id);
+                        }
+                    };
+                    historyList.appendChild(chatItem);
+                });
+            } catch (error) {
+                console.error('Failed to load history:', error);
+            }
+        }
+
+        async function deleteChat(chatId, event) {
+            event.stopPropagation();
+            if (!confirm('Delete this conversation?')) return;
+            
+            try {
+                await fetch(`/delete_conversation/${chatId}`, { method: 'DELETE' });
+                loadChatHistory();
+            } catch (error) {
+                alert('Failed to delete conversation');
+            }
+        }
+
+        function newChat() {
+            location.reload();
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        // Load on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadChatHistory();
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+                document.getElementById('themeIcon').textContent = '☀️';
+            }
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('themeIcon');
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function fillSearch(text) {
+            document.getElementById('searchInput').value = text;
+            document.getElementById('searchInput').focus();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        async function performSearch() {
+            const query = document.getElementById('searchInput').value.trim();
+            
+            if (!query) {
+                alert('Please enter your startup idea or topic');
+                return;
+            }
+
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('suggestions').style.display = 'none';
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('searchBtn').disabled = true;
+
+            try {
+                const response = await fetch('/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ query: query })
+                });
+
+                const data = await response.json();
+                document.getElementById('loading').classList.remove('active');
+                
+                document.getElementById('queryDisplay').textContent = data.query;
+                document.getElementById('ideasCount').textContent = `${data.num_ideas} Business Ideas Generated`;
+                
+                const ideasContainer = document.getElementById('ideasContainer');
+                ideasContainer.innerHTML = '';
+                
+                data.ideas.forEach(idea => {
+                    const ideaCard = document.createElement('div');
+                    ideaCard.className = 'idea-card';
+                    ideaCard.innerHTML = `
+                        <div class="idea-header">
+                            <div class="idea-number">${idea.id}</div>
+                            <div class="idea-title">${idea.title}</div>
+                        </div>
+                        
+                        <div class="idea-section">
+                            <div class="section-label">📊 Why This Works:</div>
+                            <div class="section-content">${idea.reason}</div>
+                        </div>
+                        
+                        <div class="idea-section">
+                            <div class="section-label">🔍 Deep Research Analysis:</div>
+                            <div class="section-content" style="margin-bottom: 12px;">${idea.analysis}</div>
+                            <div style="font-size: 13px; opacity: 0.8; font-style: italic;">
+                                Research sources: ${idea.research_sites.join(', ')}
+                            </div>
+                        </div>
+                        
+                        <div class="idea-section">
+                            <div class="section-label">💰 Profit Potential:</div>
+                            <div class="profit-badge">${idea.profit}</div>
+                        </div>
+                    `;
+                    ideasContainer.appendChild(ideaCard);
+                });
+
+                document.getElementById('results').classList.add('active');
+                loadChatHistory(); // Refresh history
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+                document.getElementById('loading').classList.remove('active');
+            } finally {
+                document.getElementById('searchBtn').disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
